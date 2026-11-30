@@ -14,6 +14,19 @@ import type {
 
 type ActiveTab = 'catalog' | 'studio' | 'scheduler';
 
+async function readJsonSafe<T>(res: Response): Promise<T> {
+  const text = await res.text();
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error(
+      res.ok
+        ? 'استجابة الخادم ليست بصيغة JSON صالحة.'
+        : `تعذر الاتصال بواجهة الخادم /api (رمز ${res.status}).`
+    );
+  }
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('catalog');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -35,7 +48,7 @@ export default function App() {
   const fetchSeriesList = useCallback(async () => {
     try {
       const res = await fetch('/api/series');
-      const data = await res.json();
+      const data = await readJsonSafe<{ series?: SeriesSummary[]; error?: string }>(res);
       if (!res.ok) throw new Error(data.error || 'تعذر تحميل مكتبة المسلسلات.');
       setSeriesList(data.series || []);
       return (data.series || []) as SeriesSummary[];
@@ -50,7 +63,7 @@ export default function App() {
   const fetchSchedules = useCallback(async () => {
     try {
       const res = await fetch('/api/schedules');
-      const data = await res.json();
+      const data = await readJsonSafe<{ schedules?: ScheduledPost[]; defaultWebhookUrl?: string }>(res);
       if (res.ok) {
         setSchedules(data.schedules || []);
         setDefaultWebhookUrl(data.defaultWebhookUrl || '');
@@ -65,11 +78,15 @@ export default function App() {
     setGlobalError(null);
     try {
       const res = await fetch(`/api/series/${seriesId}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'تعذر تحميل حلقات المسلسل.');
+      const data = await readJsonSafe<{
+        series?: RadioSeries;
+        episodeStatuses?: Record<number, 'draft' | 'ready' | 'scheduled'>;
+        error?: string;
+      }>(res);
+      if (!res.ok || !data.series) throw new Error(data.error || 'تعذر تحميل حلقات المسلسل.');
       setSelectedSeries(data.series);
       setEpisodeStatuses(data.episodeStatuses || {});
-      return data.series as RadioSeries;
+      return data.series;
     } catch (err) {
       setGlobalError(err instanceof Error ? err.message : 'تعذر تحميل المسلسل.');
       return null;
@@ -95,8 +112,8 @@ export default function App() {
       if (!ep) throw new Error('الحلقة غير موجودة.');
 
       const res = await fetch(`/api/productions/${series.id}/${episodeNumber}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'تعذر فتح الحلقة في الاستوديو.');
+      const data = await readJsonSafe<{ production?: ProductionRecord; error?: string }>(res);
+      if (!res.ok || !data.production) throw new Error(data.error || 'تعذر فتح الحلقة في الاستوديو.');
 
       setSelectedSeries(series);
       setActiveEpisode(ep);
@@ -127,7 +144,7 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ links }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe<{ error?: string }>(res);
       if (!res.ok) throw new Error(data.error || 'تعذر حفظ روابط الحلقات.');
       await fetchSeriesList();
     },
@@ -141,12 +158,12 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(record),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'تعذر حفظ حالة الحلقة.');
+      const data = await readJsonSafe<{ production?: ProductionRecord; error?: string }>(res);
+      if (!res.ok || !data.production) throw new Error(data.error || 'تعذر حفظ حالة الحلقة.');
       setActiveProduction(data.production);
       setEpisodeStatuses((prev) => ({
         ...prev,
-        [record.episodeNumber]: data.production.status,
+        [record.episodeNumber]: data.production!.status,
       }));
       fetchSeriesList();
     },
@@ -174,7 +191,7 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      const data = await readJsonSafe<{ error?: string }>(res);
       if (!res.ok) throw new Error(data.error || 'تعذر حفظ الجدولة.');
       await fetchSchedules();
       setEpisodeStatuses((prev) => ({

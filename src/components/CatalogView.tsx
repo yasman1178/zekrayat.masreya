@@ -35,7 +35,7 @@ const GENRES: Array<'الكل' | SeriesGenre> = [
   'كوميديا كلاسيكية',
 ];
 
-const HERO_IMAGE = '/src/assets/images/maspero_studio_hero_1796056039868.jpg';
+const HERO_IMAGE = '/images/maspero_studio_hero_1796056039868.jpg';
 
 export default function CatalogView({
   seriesList,

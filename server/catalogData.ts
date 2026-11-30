@@ -1,10 +1,10 @@
 import type { Episode, RadioSeries, SeriesGenre } from '../src/types.ts';
 
 const BACKDROPS: Record<SeriesGenre, string> = {
-  'دراما اجتماعية': '/src/assets/images/backdrop_cairo_drama_1796056042318.jpg',
-  'تراث وأساطير': '/src/assets/images/backdrop_folk_epic_1796056040150.jpg',
-  'بوليسي وتشويق': '/src/assets/images/backdrop_mystery_noir_1796056040027.jpg',
-  'كوميديا كلاسيكية': '/src/assets/images/backdrop_classic_comedy_1796056042689.jpg',
+  'دراما اجتماعية': '/images/backdrop_cairo_drama_1796056042318.jpg',
+  'تراث وأساطير': '/images/backdrop_folk_epic_1796056040150.jpg',
+  'بوليسي وتشويق': '/images/backdrop_mystery_noir_1796056040027.jpg',
+  'كوميديا كلاسيكية': '/images/backdrop_classic_comedy_1796056042689.jpg',
 };
 
 interface EpisodeSeed {

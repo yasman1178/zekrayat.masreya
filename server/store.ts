@@ -9,7 +9,9 @@ interface StudioStoreData {
   defaultWebhookUrl: string;
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR = process.env.VERCEL
+  ? path.join('/tmp', 'zekrayat-studio-data')
+  : path.resolve(process.cwd(), 'data');
 const STORE_PATH = path.join(DATA_DIR, 'studio-store.json');
 
 const DEFAULT_DATA: StudioStoreData = {

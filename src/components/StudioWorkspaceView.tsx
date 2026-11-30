@@ -68,12 +68,25 @@ interface StudioWorkspaceViewProps {
 type StudioStage = 'audio' | 'visuals' | 'video_seo' | 'schedule';
 
 const BACKDROP_PRESETS = [
-  { label: 'أجواء القاهرة الكلاسيكية', url: '/src/assets/images/backdrop_cairo_drama_1796056042318.jpg' },
-  { label: 'ملحمة النيل والتراث', url: '/src/assets/images/backdrop_folk_epic_1796056040150.jpg' },
-  { label: 'تحقيقات بوليسية ليلية', url: '/src/assets/images/backdrop_mystery_noir_1796056040027.jpg' },
-  { label: 'صالون الراديو الكوميدي', url: '/src/assets/images/backdrop_classic_comedy_1796056042689.jpg' },
-  { label: 'استوديو ماسبيرو التاريخي', url: '/src/assets/images/maspero_studio_hero_1796056039868.jpg' },
+  { label: 'أجواء القاهرة الكلاسيكية', url: '/images/backdrop_cairo_drama_1796056042318.jpg' },
+  { label: 'ملحمة النيل والتراث', url: '/images/backdrop_folk_epic_1796056040150.jpg' },
+  { label: 'تحقيقات بوليسية ليلية', url: '/images/backdrop_mystery_noir_1796056040027.jpg' },
+  { label: 'صالون الراديو الكوميدي', url: '/images/backdrop_classic_comedy_1796056042689.jpg' },
+  { label: 'استوديو ماسبيرو التاريخي', url: '/images/maspero_studio_hero_1796056039868.jpg' },
 ];
+
+async function readJsonSafe<T>(res: Response): Promise<T> {
+  const text = await res.text();
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error(
+      res.ok
+        ? 'استجابة الخادم ليست بصيغة JSON صالحة.'
+        : `تعذر إتمام الطلب (رمز ${res.status}): تأكد من تشغيل مسارات /api على الخادم.`
+    );
+  }
+}
 
 export default function StudioWorkspaceView({
   series,
@@ -462,8 +475,8 @@ export default function StudioWorkspaceView({
           episodeNumber: episode.episodeNumber,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = await readJsonSafe<{ audioBase64?: string; transcript?: string; error?: string }>(res);
+      if (!res.ok || !data.audioBase64) {
         throw new Error(data.error || 'تعذر توليد العينة الصوتية.');
       }
 
@@ -537,8 +550,8 @@ export default function StudioWorkspaceView({
           episodeNumber: episode.episodeNumber,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = await readJsonSafe<{ seo?: SeoMetadata; error?: string }>(res);
+      if (!res.ok || !data.seo) {
         throw new Error(data.error || 'تعذر توليد بيانات السيو والبرمبتات.');
       }
 
