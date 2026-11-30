@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #0D0B09;
+  --bg-surface: #171411;
+  --bg-surface-elevated: #1E1A16;
+  --border-hairline: #2B251E;
+  --text-primary: #F5EFE6;
+  --text-secondary: #A69D8E;
+  --text-muted: #787063;
+  --accent-gold: #D4AF37;
+  --accent-gold-hover: #E5C158;
+  --accent-gold-dim: rgba(212, 175, 55, 0.14);
+}
+
+@layer base {
+  html {
+    font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  .font-display {
+    font-family: 'Amiri', 'IBM Plex Sans Arabic', serif;
+  }
+
+  .font-mono-tabular {
+    font-family: 'IBM Plex Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0D0B09;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2B251E;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #42392E;
+}

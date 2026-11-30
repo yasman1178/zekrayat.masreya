@@ -1,0 +1,6 @@
+{
+  "name": "استوديو زكريات مصرية — إنتاج المسلسلات الإذاعية",
+  "description": "استوديو إنتاج فيديوهات المسلسلات الإذاعية المصرية لقناة زكريات مصرية مع تنقية الصوت وتوليد الأغلفة والسيو والجدولة التلقائية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
